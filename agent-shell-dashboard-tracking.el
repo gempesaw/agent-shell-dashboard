@@ -124,6 +124,14 @@ pending queue behind a busy request and there is nothing to poll."
       (s-starts-with? "💡" line)
       (s-starts-with? "<shell-maker" line)))
 
+(defun agent-shell-dashboard--thought-line-p ()
+  "Non-nil when the line at point is the agent's thinking, not its reply."
+  (save-excursion
+    (skip-chars-forward " \t")
+    (when-let* ((id (map-elt (get-text-property (point) 'agent-shell-ui-state)
+                             :qualified-id)))
+      (string-suffix-p "agent_thought_chunk" id))))
+
 (defun agent-shell-dashboard--check-for-summary-capture ()
   "Check if we should capture a summary from the buffer."
   (when agent-shell-dashboard--summary-pending
@@ -149,7 +157,8 @@ pending queue behind a busy request and there is nothing to poll."
                 (let ((line (s-trim (buffer-substring-no-properties
                                      (line-beginning-position)
                                      (line-end-position)))))
-                  (unless (agent-shell-dashboard--status-line-p line)
+                  (unless (or (agent-shell-dashboard--status-line-p line)
+                              (agent-shell-dashboard--thought-line-p))
                     (push line lines)))
                 (forward-line 1))
               (when-let* ((found-summary
