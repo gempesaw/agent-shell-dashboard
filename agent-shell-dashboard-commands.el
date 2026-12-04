@@ -14,6 +14,7 @@
 
 (declare-function agent-shell--busy-submit "agent-shell-prompt-queue")
 (declare-function agent-shell--insert-to-shell-buffer "agent-shell")
+(declare-function agent-shell-dashboard-find "agent-shell-dashboard-find")
 (defvar agent-shell-dashboard--summary-pending)
 (declare-function agent-shell-dashboard--archive-summary "agent-shell-dashboard-tracking")
 (declare-function agent-shell-dashboard-save-active-sessions "agent-shell-dashboard-tracking")
@@ -36,6 +37,7 @@
     (define-key map (kbd "F")   #'agent-shell-dashboard-fork-detached)
     (define-key map (kbd "e")   #'agent-shell-dashboard-set-summary)
     (define-key map (kbd "H")   #'agent-shell-dashboard-hand-off)
+    (define-key map (kbd "a")   #'agent-shell-dashboard-find)
     (define-key map (kbd "k")   #'agent-shell-dashboard-stop)
     (define-key map (kbd "K")   #'agent-shell-dashboard-forget)
     ;; `m' marks for the layout.  `mark-as-read' keeps its command but

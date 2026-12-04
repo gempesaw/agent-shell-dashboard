@@ -29,6 +29,7 @@
 (require 'agent-shell-dashboard-commands)
 (require 'agent-shell-dashboard-tracking)
 (require 'agent-shell-dashboard-transient)
+(require 'agent-shell-dashboard-find)
 
 (provide 'agent-shell-dashboard)
 ;;; agent-shell-dashboard.el ends here
