@@ -177,6 +177,7 @@
     <button id="menu-btn" onclick="toggleMenu()" title="menu">☰</button>
     <div id="menu">
       <div id="fork" onclick="closeMenu(); fork()">fork</div>
+      <div id="close-session" onclick="closeMenu(); closeSession()">close</div>
       <div id="unfork" onclick="closeMenu(); toggleUnforkMenu()" style="display:none">unfork…</div>
       <div class="head shadow">permissions</div>
       <div id="mode-list"></div>
@@ -436,6 +437,7 @@ async function loadSession(signal) {
     $("compose").style.display = "none";
     $("stop").style.display = "none";
     $("fork").style.display = "none";
+    $("close-session").style.display = "none";
     $("state").textContent = "closed";
     return;
   }
@@ -443,6 +445,7 @@ async function loadSession(signal) {
   $("compose").style.display = "flex";
   $("stop").style.display = "";
   $("fork").style.display = "";
+  $("close-session").style.display = "";
   const buffer = current.buffer;
   const s = await api("/api/session",
     signal ? { buffer, tick, wait: true, busy: lastState.busy, queued: lastState.queued } : { buffer, tick },
@@ -824,6 +827,16 @@ async function toggleNewMenu() {
   projects = (await api("/api/projects")).projects;
   renderNewList();
   $("new-filter").focus();
+}
+
+async function closeSession() {
+  if (!current?.buffer) return;
+  try {
+    await withProgress(api("/api/close", { buffer: current.buffer }));
+    sessionCache.delete(current.buffer);
+    tabOrder = tabOrder.filter((b) => b !== current.buffer);
+    go("");
+  } catch (e) { alert("Close failed: " + e.message); }
 }
 
 async function fork() {

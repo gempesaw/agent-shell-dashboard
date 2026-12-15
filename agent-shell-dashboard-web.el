@@ -721,6 +721,22 @@ projectile's list — so the page cannot start an agent anywhere else."
           (agent-shell-dashboard-web--send
            (agent-shell-dashboard-web--session-buffer (plist-get args :buffer))
            (plist-get args :prompt)))
+         ("/api/close"
+          (let* ((buffer (agent-shell-dashboard-web--session-buffer (plist-get args :buffer)))
+                 (windows (get-buffer-window-list buffer nil t))
+                 (kill-buffer-query-functions nil))
+            (agent-shell-dashboard--unmark
+             (list :buffer buffer :session-id (agent-shell-dashboard--session-id buffer)))
+            (kill-buffer buffer)
+            (dolist (window windows)
+              (when (window-live-p window)
+                (ignore-errors (delete-window window))))
+            (setq agent-shell-dashboard-web--snapshot nil
+                  agent-shell-dashboard-web--closed nil)
+            (when-let* ((dashboard (get-buffer agent-shell-dashboard-buffer-name)))
+              (with-current-buffer dashboard
+                (agent-shell-dashboard-refresh)))
+            '(:ok t)))
          ("/api/fork"
           (let ((source (agent-shell-dashboard-web--session-buffer (plist-get args :buffer)))
                 (before (agent-shell-dashboard--all-buffers)))
