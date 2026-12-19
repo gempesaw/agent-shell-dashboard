@@ -38,6 +38,13 @@ local."
   :type 'string
   :group 'agent-shell-dashboard)
 
+(defcustom agent-shell-dashboard-web-prompt-tag "[web]"
+  "Text put before prompts sent from the web page, so the agent knows
+the person is not at this machine.  Slash commands are sent untagged so
+they still run.  An empty string turns tagging off."
+  :type 'string
+  :group 'agent-shell-dashboard)
+
 (defcustom agent-shell-dashboard-web-buffer-limit 400000
   "Characters from the end of a session buffer sent to the browser."
   :type 'integer
@@ -518,6 +525,9 @@ projectile's list — so the page cannot start an agent anywhere else."
   (setq prompt (s-trim (or prompt "")))
   (when (s-blank? prompt)
     (signal 'user-error (list "Empty prompt")))
+  (unless (or (s-blank? agent-shell-dashboard-web-prompt-tag)
+              (string-prefix-p "/" prompt))
+    (setq prompt (concat agent-shell-dashboard-web-prompt-tag " " prompt)))
   (with-current-buffer buffer
     (if (shell-maker-busy)
         (agent-shell--busy-submit :prompt prompt)
